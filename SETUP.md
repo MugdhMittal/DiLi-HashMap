@@ -64,7 +64,7 @@ ls ~/.local/grpc/bin/protoc*
 ### 3. Clone
 
 ```bash
-git clone git@github.com:MugdhMittal/DiLi-HashMap.git ~/DiLi-HashMap
+git clone https://github.com/MugdhMittal/DiLi-HashMap.git ~/DiLi-HashMap
 cd ~/DiLi-HashMap
 ```
 
