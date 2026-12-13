@@ -1,0 +1,24 @@
+max_network_delay_ms=1000
+max_clock_skew_ms=2000
+result_expiry_time_ms=7000
+
+//Client operation weightage
+insert_proportion=0.3
+delete_proportion=0.3
+lookup_proportion=0.4
+next_proportion=0
+operation_count=300000
+
+// clients ensure each server has a number of records at start
+prepopulate_per_server_count=2000
+number_of_clients=4
+
+//load balance parameters
+sublist_split_threshold = 200
+max_sublists = 10000 // Const defined inside the code
+threshold_for_move = 450
+load_diff_percent_for_move = 50
+load_balance_periodicity_ms = 5000
+load_balance = 1
+wait_for_others=60000 // in ms, used to load on all machines before starting load balance
+sublist_merge_threshold=0 // Merge phase. 0 turns Merge off; choose <= sublist_split_threshold / 2

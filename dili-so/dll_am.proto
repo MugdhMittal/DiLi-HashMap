@@ -1,0 +1,232 @@
+syntax = "proto3";
+
+package dll_am;
+
+enum OPN_RESPONSE {
+    OPN_RESPONSE_UNSPECIFIED = 0;
+    OPN_RESPONSE_SUCCESS = 1;
+    OPN_RESPONSE_FAILED = 2;
+    OPN_RESPONSE_NOT_APPLICABLE = 3;
+}
+// The client operations
+service DLL_AM {
+    rpc Insert (InsertRequest) returns (InsertResponse) {}
+    rpc Lookup (LookupRequest) returns (LookupResponse) {}
+    rpc Remove (RemoveRequest) returns (RemoveResponse) {} 
+    rpc Next (NextRequest) returns (NextResponse) {}
+}
+
+// Does Delegates, Move a node, Delete a sublist  and Switch
+service DLL_AM_SERVER {
+    rpc DelegateInsert (DelegateInsertRequest) returns (InsertResponse) {}
+    rpc DelegateLookup (DelegateLookupRequest) returns (LookupResponse) {}
+    rpc DelegateRemove (DelegateRemoveRequest) returns (RemoveResponse) {}
+    rpc DelegateDelete (DelegateDeleteRequest) returns (RemoveResponse) {}
+    rpc DelegateNext (DelegateNextRequest) returns (NextResponse) {}
+    rpc MoveItem (MoveItemRequest) returns (MoveItemResponse) {}
+    rpc MoveSH (MoveSHRequest) returns (MoveSHResponse) {}
+    rpc MoveST (MoveSTRequest) returns (MoveSTResponse) {}
+    rpc SwitchPrevSubtailLeft (SwitchPrevSubtailLeftRequest) returns (SwitchPrevSubtailLeftResponse) {}
+    rpc SwitchServer (SwitchRequest) returns (SwitchResponse) {}
+    rpc RepInsertAfter (RepInsertAfterRequest) returns (RepInsertAfterResponse) {} 
+    rpc RepDelete (RepDeleteRequest) returns (RepDeleteResponse) {}
+    rpc GetSize(GetSizeRequest) returns (GetSizeResponse) {}
+    rpc RegisterSublist(RegisterRequest) returns (RegisterResponse) {}
+    rpc RegisterMergedSublist(RegisterMergedRequest) returns (RegisterMergedResponse) {}
+}
+
+// Client operation messages
+message InsertRequest {
+    int64 key = 1; 
+}
+
+message InsertResponse {
+    OPN_RESPONSE result = 1;
+}
+
+message LookupRequest {
+    int64 key = 1;
+}
+
+message LookupResponse {
+    OPN_RESPONSE result = 1;
+}
+
+message RemoveRequest {
+    int64 key = 1;
+}
+
+message RemoveResponse {
+    OPN_RESPONSE result = 1;
+}
+
+message NextRequest {
+    int64 prev = 1;
+}
+
+message NextResponse {
+    int64 node = 1;
+}
+
+
+// Delegate operation messages. 
+
+message DelegateInsertRequest {
+    int64 key = 1; 
+    fixed64 subhead = 2;
+}
+
+message DelegateLookupRequest {
+    int64 key = 1;
+    fixed64 subhead = 2;
+}
+
+message DelegateRemoveRequest {
+    int64 key = 1;
+    fixed64 subhead = 2;
+}
+
+message DelegateDeleteRequest {
+    int64 key = 1;
+    fixed64 node= 2;
+}
+
+message DelegateNextRequest {
+    int64 prev = 1;
+    fixed64 subhead = 2;
+}
+
+// Load balancing messages (Move)
+
+message MoveLockRequest {
+    fixed64 subhead = 1;
+}
+
+message MoveLockResponse {
+    bool success = 1;
+}
+
+message MoveUnlockRequest {
+    fixed64 subhead = 1;
+}
+
+message MoveUnlockResponse {
+    bool success = 1;
+}
+
+message MoveSHRequest {
+    int32 itemSid = 1;
+    uint64 itemTs = 2;
+    int64 keyMax = 3;
+    uint64 listSize = 4;
+}
+
+message MoveSHResponse {
+    fixed64 newLocation = 1;
+}
+
+message MoveItemRequest {
+    int64 key = 1;
+    fixed64 prevNewLocation = 2;
+    int32 itemSid = 3;
+    uint64 itemTs = 4;
+    bool isMarked = 5;   
+    int32 kind = 6; // D8: the item's Kind (REG or DUMMY)
+}
+
+message MoveItemResponse {
+    fixed64 newLocation = 1;
+}
+
+message MoveSTRequest {
+    int64 key = 1;
+    fixed64 prevNewLocation = 2;
+    int32 itemSid = 3;
+    uint64 itemTs = 4;
+    bool isMarked = 5;
+    fixed64 STNext = 6;  
+}
+
+message MoveSTResponse {
+    fixed64 newLocation = 1;
+}
+
+
+// Replication
+
+message RepInsertAfterRequest {
+    uint64 prevTs = 1;
+    int32 prevSid = 2;
+    fixed64 prevNewLocation = 3;
+    uint64 itemTs = 4;
+    int32 itemSid = 5;
+    fixed64 itemOldLocation = 6;
+    int64 key = 7;
+    int32 kind = 8; // D8: the item's Kind (REG or DUMMY)
+}
+
+message RepInsertAfterResponse {
+    fixed64 oldLocation = 1;
+    fixed64 newLocation = 2;
+}
+
+message RepDeleteRequest {
+    fixed64 prevNewLocation = 1;
+    uint64 itemTs = 2;
+    int32 itemSid = 3;
+    fixed64 itemOldLocation = 4;
+    bool fromMove = 5; // FIX-R3: set by MoveNext's RepDelete; the reply handler then skips endCount += 1
+}
+
+message RepDeleteResponse {
+    fixed64 oldLocation = 1 ;
+    bool fromMove = 2; // FIX-R3: echo of the request's fromMove
+}
+
+// Load balancing messages (Switch)
+
+message SwitchPrevSubtailLeftRequest {
+    int64 key_min = 1;
+    fixed64 newSH  = 2;
+}
+
+message SwitchPrevSubtailLeftResponse {
+    fixed64 latestSH = 1;
+}
+
+message SwitchRequest {
+    int64 key_max = 1;
+    fixed64 newSH = 2;
+}
+
+message SwitchResponse {
+    bool success = 1;
+}
+
+message GetSizeRequest {
+    bool NoParam = 1;
+}
+
+message GetSizeResponse {
+    uint64 listSize = 1;
+}
+
+message RegisterRequest {
+    int64 keyMin = 1;   // DiLi-SO: the so-key cutKey (last key of the left half), bit-cast
+    fixed64 subhead = 2;
+    int32 depth = 3;    // depth of both halves
+    bool isInit = 4;    // server 0 announces the depth-0 sublist
+}
+
+message RegisterResponse {
+    bool success = 1;
+}
+
+message RegisterMergedRequest {
+    int64 boundary = 1;
+    int64 mergedMax = 2;
+}
+
+message RegisterMergedResponse {
+    bool success = 1;
+}

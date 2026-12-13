@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package hll;
+
+service HLL {
+    rpc Insert (InsertRequest) returns (InsertResponse) {}
+    rpc Find (FindRequest) returns (FindResponse) {}
+    rpc Remove (RemoveRequest) returns (RemoveResponse) {}
+    rpc DumpKeys (DumpKeysRequest) returns (DumpKeysResponse) {}
+    rpc BulkInsert (BulkKeysRequest) returns (BulkKeysResponse) {}
+    rpc BulkRemove (BulkKeysRequest) returns (BulkKeysResponse) {}
+}
+
+// Not needed, just here for illustration
+service HLLServer {
+    rpc LoadBalance(LoadBalanceRequest) returns (LoadBalanceResponse) {}
+}
+
+message InsertRequest {
+    int64 key = 1; 
+}
+
+message InsertResponse {
+    bool success = 1;
+}
+
+message FindRequest {
+    int64 key = 1;
+}
+
+message FindResponse {
+    bool success = 1;
+}
+
+message RemoveRequest {
+    int64 key = 1;
+}
+
+message RemoveResponse {
+    bool success = 1;
+}
+
+message LoadBalanceRequest {
+    int64 request = 1;
+}
+
+message LoadBalanceResponse {
+    int64 response = 1;
+}
+
+message DumpKeysRequest {
+    int64 cursor = 1;
+    bool has_cursor = 2;
+    int32 page_size = 3;
+}
+
+message DumpKeysResponse {
+    repeated int64 keys = 1;
+    int64 next_cursor = 2;
+    bool has_more = 3;
+}
+
+message BulkKeysRequest {
+    repeated int64 keys = 1;
+}
+
+message BulkKeysResponse {
+    int64 count = 1;
+}

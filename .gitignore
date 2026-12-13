@@ -1,0 +1,23 @@
+cmake/build/
+results/
+logs/
+*.o
+# generated gRPC / protobuf sources
+*.pb.cc
+*.pb.h
+*.grpc.pb.cc
+*.grpc.pb.h
+# build and run output of the implementation directories
+**/cmake/build/
+**/tests/build/
+**/tests/run/
+**/tests/files/
+sol-libcds/bench/workloads/
+sol-libcds/bench/out/
+sol-libcds/bench/build/
+**/cmake/build-fix/
+**/cmake/build-fix-exp1/
+
+# dist/ run output
+dist/node_logs/
+dist/logs/

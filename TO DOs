@@ -1,0 +1,22 @@
+TO DOs
+
+1. Update Registry with Thought
+2. Do a find with Thought
+3. Change all Operations
+4. Write a basic client and server
+5. Test.
+6. Change Split
+7. Test with server doing split in one machine
+8. Finish Move and Replicate for insert
+9. Test
+10. Write a script with YCSB - First see how to generate workloads, then integrate them into the client
+11. Test
+12. Check correctness of delegations - currently missing sublists 
+13. Adjust first call of move to moveSH 
+14. Add the delegation list implementation
+15. Only delegations left - Done
+
+Sorted Registry
+1. Base operations - done
+2. Double check at() with concurrency races -done 
+3. Update repository with new base operations (delegates should use getbykey now)

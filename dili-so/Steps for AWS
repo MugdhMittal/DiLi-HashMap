@@ -1,0 +1,5 @@
+1. Creating an Internet Gateway
+2. Add a Routing Table to the internet gateway : 0.0.0.0/0
+3. Connect the routing table to a new subnet
+4. Associate the above to a VPC
+5. Create a security group with Outbound rules for all traffic and inbound rules for the necessary TCP ports
